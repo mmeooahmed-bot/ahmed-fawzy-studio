@@ -207,9 +207,20 @@ requestAnimationFrame(f);
  setTimeout(upd,300);upd();
 })();
 
-/* orange mark panel reveal */
+/* orange disc reveal: grows over the pinned hero as the section scrolls in */
 (function(){
  var o=document.querySelector('.oath');if(!o)return;
- if(!('IntersectionObserver' in window)){o.classList.add('on');return}
- new IntersectionObserver(function(es){es.forEach(function(e){o.classList.toggle('on',e.isIntersecting&&e.intersectionRatio>0.25)})},{threshold:[0,.25,.5]}).observe(o);
+ var disc=o.querySelector('.disc'),mark=o.querySelector('.omark');
+ function tick(){
+  var y=window.scrollY||0,vh=window.innerHeight;
+  var top=o.getBoundingClientRect().top+y;
+  var p=(y-(top-vh*0.55))/(vh*0.95);
+  p=Math.max(0,Math.min(1,p));
+  var sc=0.0001+p*p*1.35;
+  if(disc)disc.style.transform='scale('+sc.toFixed(4)+')';
+  if(mark){var m=Math.max(0,Math.min(1,(p-0.45)/0.35));mark.style.opacity=m.toFixed(3);mark.style.transform='translate(-50%,-50%) scale('+(0.92+m*0.08).toFixed(3)+')'}
+ }
+ var raf=0;
+ window.addEventListener('scroll',function(){if(!raf)raf=requestAnimationFrame(function(){raf=0;tick()})},{passive:true});
+ window.addEventListener('resize',tick);tick();
 })();
