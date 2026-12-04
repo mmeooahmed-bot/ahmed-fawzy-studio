@@ -147,9 +147,15 @@ html.night .sun{background:var(--orange);opacity:.9}
 .ring svg text{font-size:9.4px;letter-spacing:.2px}
 .modes{bottom:5vh}
 
+
+.sun{left:-12vw!important;right:auto!important;bottom:-26vw!important;width:46vw;height:46vw}
+.ringTxt{position:absolute;inset:0;animation:spin 26s linear infinite}
+.ringTxt span{position:absolute;left:50%;top:50%;font-family:Alexandria,sans-serif;font-size:8.6px;font-weight:700;color:currentColor;line-height:1;white-space:pre}
+.hero h1{font-size:min(4.9vw,80px)!important}
+
 </style></head><body>
 <div class="prog"></div>
-<div class="brand"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><path id="cp" d="M50,50 m-40,0 a40,40 0 1,1 80,0 a40,40 0 1,1 -80,0"/></defs><text><textPath xlink:href="#cp" href="#cp" startOffset="0">AHMED FAWZY · GRAPHIC DESIGNER · AD CREATOR · </textPath></text></svg><span class="mark" aria-label="Ahmed Fawzy"></span></div></div>
+<div class="brand"><div class="ring"><div class="ringTxt" aria-hidden="true"></div><span class="mark" aria-label="Ahmed Fawzy"></span></div></div>
 <nav class="menu"><a href="#top" data-s="top">البداية</a><a href="#work" data-s="work">الأعمال</a><a href="#cv" data-s="cv">السيرة</a><a href="#services" data-s="services">الخدمات</a><a href="#contact" data-s="contact">تواصل</a></nav>
 
 <header class="hero" id="top">
@@ -288,4 +294,19 @@ requestAnimationFrame(f);
  set(saved);
 })();
 </script>
+
+<script>
+(function(){
+ var box=document.querySelector('.ringTxt'); if(!box) return;
+ var txt='AHMED FAWZY \u00b7 GRAPHIC DESIGNER \u00b7 AD CREATOR \u00b7 ';
+ var chars=txt.split(''), R=40, step=360/chars.length;
+ chars.forEach(function(ch,i){
+  var s=document.createElement('span');
+  s.textContent=ch;
+  s.style.transform='translate(-50%,-50%) rotate('+(i*step)+'deg) translateY(-'+R+'px)';
+  box.appendChild(s);
+ });
+})();
+</script>
+
 </body></html>
