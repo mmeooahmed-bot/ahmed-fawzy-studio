@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f1f0ea">
 <title>أحمد فوزي | مصمم جرافيك</title>
-<link rel="stylesheet" href="s1.css?v=17"><link rel="stylesheet" href="s2.css?v=17"><link rel="stylesheet" href="s3.css?v=17"></head><body>
+<link rel="stylesheet" href="s1.css?v=18"><link rel="stylesheet" href="s2.css?v=18"><link rel="stylesheet" href="s3.css?v=18"></head><body>
 <div class="prog"></div>
 <div class="brand"><div class="ring"><div class="ringTxt" aria-hidden="true"></div><span class="mark" aria-label="Ahmed Fawzy"></span></div></div>
 <div class="rail"><span class="pnum" id="pnum">00</span><span class="pline" id="pline"></span><span class="rar">&#8595;</span><span class="rtxt">تابع</span></div>
@@ -93,8 +93,10 @@
  <small>© 2026 أحمد فوزي</small>
 </footer>
 
-<script src="app.js?v=17"></script>
+<script src="app.js?v=18"></script>
 <script>
-(function(){function u(){var py=140,on=false,y=window.scrollY||0;var hw=document.querySelector('.herowrap');if(hw&&y>70){var r=hw.getBoundingClientRect();if(r.top<=py&&r.bottom>=py)on=true}var ps=document.querySelectorAll('.oath,section.dark,section.orange');for(var i=0;i<ps.length;i++){var b=ps[i].getBoundingClientRect();if(b.top<=py&&b.bottom>=py){on=true;break}}document.documentElement.classList.toggle('onimg',on)}window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);setTimeout(u,300);u()})();
+(function(){function u(){var py=140,on=false,y=window.scrollY||0;var hw=document.querySelector('.herowrap');if(hw&&y>70){var r=hw.getBoundingClientRect();if(r.top<=py&&r.bottom>=py)on=true}var ps=document.querySelectorAll('.oath,section.dark,section.orange');for(var i=0;i<ps.length;i++){var b=ps[i].getBoundingClientRect();if(b.top<=py&&b.bottom>=py){on=true;break}}var c=document.documentElement.classList.contains('onimg');if(c!==on)document.documentElement.classList.toggle('onimg',on)}
+function q(){setTimeout(u,0)}
+window.addEventListener('scroll',q,{passive:true});window.addEventListener('resize',q);setTimeout(u,400);u()})();
 </script>
 </body></html>
