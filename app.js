@@ -181,7 +181,7 @@ requestAnimationFrame(f);
  if(!sky)return;
  function tick(){
   var y=Math.min(window.scrollY||0,1400);
-  var sc=1+Math.min(y,470)*0.00064;
+  var sc=1+Math.min(y,280)*0.00107;
   var ty=y*0.31;
   sky.style.transform='translateX(-50%) translateY('+(-ty).toFixed(1)+'px) scale('+sc.toFixed(4)+')';
   if(txt)txt.style.transform='translateY('+(-y*0.50).toFixed(1)+'px)';
@@ -205,4 +205,11 @@ requestAnimationFrame(f);
  window.addEventListener('scroll',upd,{passive:true});
  window.addEventListener('resize',upd);
  setTimeout(upd,300);upd();
+})();
+
+/* orange mark panel reveal */
+(function(){
+ var o=document.querySelector('.oath');if(!o)return;
+ if(!('IntersectionObserver' in window)){o.classList.add('on');return}
+ new IntersectionObserver(function(es){es.forEach(function(e){o.classList.toggle('on',e.isIntersecting&&e.intersectionRatio>0.25)})},{threshold:[0,.25,.5]}).observe(o);
 })();
