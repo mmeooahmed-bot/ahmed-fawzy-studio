@@ -25,7 +25,7 @@ html.onimg .ringTxt{color:#f1f0ea!important}
 /* orange disc that grows over the pinned hero, then his mark, then the orange section */
 .herowrap{height:220vh}
 .oath{position:relative;z-index:3;height:100vh;margin-top:-100vh;background:transparent;overflow:hidden;pointer-events:none}
-.disc{position:absolute;left:50%;bottom:-46vh;width:150vmax;height:150vmax;margin-left:-75vmax;border-radius:50%;background:#ff652f;transform:scale(.0001);transform-origin:50% 50%;will-change:transform}
+.disc{position:fixed;left:50%;bottom:-6vh;width:150vmax;height:150vmax;margin-left:-75vmax;border-radius:50%;background:#ff652f;transform:scale(.0001);transform-origin:50% 100%;will-change:transform;z-index:3;pointer-events:none}
 .omark{position:absolute;left:50%;top:50%;width:min(34vw,260px);height:min(31vw,246px);background:#161616;opacity:0;transform:translate(-50%,-50%) scale(.92);will-change:opacity,transform;
  -webkit-mask:url('a4.png') center/contain no-repeat;mask:url('a5.png') center/contain no-repeat}
 @media(max-width:760px){.omark{width:150px;height:138px}}
