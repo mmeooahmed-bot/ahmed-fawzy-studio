@@ -1,5 +1,5 @@
 @font-face{font-family:"Alexandria";font-weight:800;font-style:normal;font-display:swap;src:url('font.ttf') format("truetype")}
-.hero{min-height:160vh;display:flex;flex-direction:column;justify-content:flex-start;padding-top:7vh;overflow:hidden}
+.hero{position:relative;min-height:160vh;display:flex;flex-direction:column;justify-content:flex-start;padding-top:7vh;overflow:hidden}
 .sky{position:absolute;left:0;right:0;bottom:0;top:auto;height:0;width:100%;z-index:1;pointer-events:none}
 .sky img{position:absolute;left:0;bottom:0;width:100%;height:auto;object-fit:fill;
  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.6) 22%,#000 44%,#000 100%);
