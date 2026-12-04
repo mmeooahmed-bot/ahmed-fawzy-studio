@@ -248,10 +248,15 @@ html.night .rail{color:var(--paper)}
  .hero .by{font-size:13.5px!important}
  .menu a.on{font-size:19px!important}
 }
+
+/* ==== hero word entrance (replays on re-entry) ==== */
+.hero h1 .w{display:inline-block;color:#9c9c96;transition:opacity .85s var(--ease),transform 1.05s var(--ease),filter .85s var(--ease),color 1.1s var(--ease);will-change:transform,filter,opacity}
+.hero h1 .w.lit{color:var(--ink)}
+.hero h1.anim .w{opacity:0;filter:blur(12px);transform:translate3d(var(--dx,0px),42px,0) rotate(var(--rot,0deg))}
 </style></head><body>
 <div class="prog"></div>
 <div class="brand"><div class="ring"><div class="ringTxt" aria-hidden="true"></div><span class="mark" aria-label="Ahmed Fawzy"></span></div></div>
-<div class="rail"><span class="pnum" id="pnum">00</span><span class="pline" id="pline"></span><span class="rar">&#8595;</span><span class="rtxt">انزل</span></div>
+<div class="rail"><span class="pnum" id="pnum">00</span><span class="pline" id="pline"></span><span class="rar">&#8595;</span><span class="rtxt">تابع</span></div>
 <nav class="menu"><a href="#top" data-s="top">البداية</a><a href="#work" data-s="work">الأعمال</a><a href="#cv" data-s="cv">السيرة</a><a href="#services" data-s="services">الخدمات</a><a href="#contact" data-s="contact">تواصل</a><a href="#contact" data-s="contact">نبدأ مشروعك</a><span class="lang">English</span></nav>
 
 <header class="hero" id="top">
@@ -259,7 +264,7 @@ html.night .rail{color:var(--paper)}
  <p class="by"><b>أحمد فوزي</b> / تصميم · سوشيال ميديا · هوية بصرية</p>
  <div class="modes"><button data-mode="day" class="on">نهار</button><span class="sep"></span><button data-mode="night">ليل</button></div>
  <div class="sun" id="sun"></div>
- <div class="scrollhint">انزل</div>
+ <div class="scrollhint">تابع</div>
 </header>
 
 <section class="orange" id="values">
@@ -466,6 +471,54 @@ requestAnimationFrame(f);
   if(e.key==='ArrowRight'){i=(i-1+n)%n;render()}
  });
  render();
+})();
+</script>
+
+<script>
+(function(){
+ var h1=document.querySelector('.hero h1'); if(!h1) return;
+ var LINES=[['عرّف','الناس'],['بقيمة','شغلك.'],['ووضّح','الخطوة','القادمة.']];
+ h1.innerHTML='';
+ var words=[];
+ LINES.forEach(function(ws,li){
+  ws.forEach(function(w,wi){
+   var sp=document.createElement('span'); sp.className='w'; sp.textContent=w;
+   h1.appendChild(sp); words.push(sp);
+   if(wi<ws.length-1) h1.appendChild(document.createTextNode(' '));
+  });
+  if(li<LINES.length-1) h1.appendChild(document.createElement('br'));
+ });
+ var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+ var busy=false;
+ function play(){
+  if(reduce||busy) return; busy=true;
+  words.forEach(function(w,i){
+   var dx=(Math.random()*70-35).toFixed(0)+'px', rot=(Math.random()*10-5).toFixed(1)+'deg';
+   w.style.setProperty('--dx',dx); w.style.setProperty('--rot',rot);
+   w.classList.remove('lit');
+   w.style.transitionDelay='0ms';
+  });
+  h1.classList.add('anim'); void h1.offsetWidth;
+  requestAnimationFrame(function(){
+   h1.classList.remove('anim');
+   words.forEach(function(w,i){
+    w.style.transitionDelay=(i*85)+'ms';
+    setTimeout(function(){w.classList.add('lit')},i*85+60);
+   });
+   setTimeout(function(){busy=false;words.forEach(function(w){w.style.transitionDelay='0ms'})},words.length*85+1200);
+  });
+ }
+ play();
+ if('IntersectionObserver' in window){
+  var was=false;
+  new IntersectionObserver(function(es){
+   es.forEach(function(e){
+    var fromBelow=e.boundingClientRect.top>0;
+    if(e.isIntersecting&&fromBelow&&!was){was=true;play()}
+    if(!e.isIntersecting&&e.boundingClientRect.top>0){was=false}
+   });
+  },{threshold:0.25}).observe(h1);
+ }
 })();
 </script>
 </body></html>
