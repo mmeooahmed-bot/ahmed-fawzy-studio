@@ -1,21 +1,20 @@
 @font-face{font-family:"Alexandria";font-weight:800;font-style:normal;font-display:swap;src:url('font.ttf') format("truetype")}
-/* hero like the reference: full-bleed art from the top of the page, text on top of the sky */
-.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:5vh;overflow:hidden}
-.sky{position:absolute;top:0;left:0;right:0;height:132vh;z-index:1;pointer-events:none;overflow:hidden}
-.sky img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;-webkit-mask-image:none;mask-image:none;transition:opacity .9s ease}
+/* hero: text on plain background, skyline starts below it with a soft fade, then fills the screen on scroll */
+.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:5vh;overflow:visible}
+.sky{position:absolute;top:44vh;left:0;right:0;height:120vh;z-index:1;pointer-events:none;overflow:hidden}
+.sky img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;
+ -webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.5) 7%,#000 18%);
+ mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.5) 7%,#000 18%);
+ transition:opacity .9s ease;will-change:transform}
 .sky .skn{opacity:0}
 html.night .sky .skd{opacity:0}
 html.night .sky .skn{opacity:1}
 .hero h1{position:relative;z-index:6;margin-top:0}
-.hero .by,.hero .modes,.hero .scrollhint{position:relative;z-index:6;color:var(--ink)}
-html.night .hero .by,html.night .hero .modes,html.night .hero .scrollhint{color:#f1f0ea}
-.brand,.rail,.menu{color:var(--ink)}
-html.night .brand,html.night .rail,html.night .menu,html.night .menu a{color:#f1f0ea}
-html.onimg .brand,html.onimg .rail,html.onimg .menu,html.onimg .menu a{color:#161616!important}
-html.onimg .brand .mark{background:#161616!important}
-html.onimg .ringTxt{color:#161616!important}
-html.night .brand,html.night .rail,html.night .menu,html.night .menu a{color:#f1f0ea!important}
 .hero .by,.hero .modes,.hero .scrollhint{position:relative!important;z-index:9!important;color:#161616!important}
+.hero .modes{left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;transform:none!important;margin:16px auto 0!important;display:flex!important;justify-content:center!important}
+.hero .scrollhint{left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;margin:26px auto 0!important;text-align:center!important}
 html.night .hero .by,html.night .hero .modes,html.night .hero .scrollhint{color:#f1f0ea!important}
-.hero .modes{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;transform:none!important;margin:16px auto 0!important;display:flex!important;justify-content:center!important}
-.hero .scrollhint{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;margin:26px auto 0!important;text-align:center!important}
+html.onimg .brand,html.onimg .rail,html.onimg .menu,html.onimg .menu a{color:#f1f0ea!important}
+html.onimg .brand .mark{background:#f1f0ea!important}
+html.onimg .ringTxt{color:#f1f0ea!important}
+.brand,.rail,.menu{transition:color .45s ease}
