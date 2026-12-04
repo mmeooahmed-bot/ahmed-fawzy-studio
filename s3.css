@@ -22,9 +22,10 @@ html.onimg .brand,html.onimg .rail,html.onimg .menu,html.onimg .menu a{color:#f1
 html.onimg .brand .mark{background:#f1f0ea!important}
 html.onimg .ringTxt{color:#f1f0ea!important}
 .brand,.rail,.menu{transition:color .45s ease}
-/* full-orange panel carrying his mark, as in the reference */
-.oath{position:relative;z-index:4;background:#ff652f;min-height:100vh;display:grid;place-items:center;overflow:hidden}
-.omark{display:block;width:min(38vw,290px);height:min(35vw,275px);background:#161616;
- -webkit-mask:url('a4.png') center/contain no-repeat;mask:url('a5.png') center/contain no-repeat;
- transform:scale(.86);opacity:.28;transition:transform 1s cubic-bezier(.2,.7,.2,1),opacity 1s ease}
-.oath.on .omark{transform:scale(1);opacity:1}
+/* orange disc that grows over the hero, then the mark, then the orange section */
+.herowrap{height:220vh}
+.oath{position:relative;z-index:3;height:100vh;margin-top:-100vh;background:transparent;overflow:hidden;pointer-events:none}
+.disc{position:absolute;left:50%;bottom:-46vh;width:150vmax;height:150vmax;margin-left:-75vmax;border-radius:50%;background:#ff652f;transform:scale(.0001);transform-origin:50% 50%;will-change:transform}
+.omark{position:absolute;left:50%;top:50%;width:min(34vw,260px);height:min(31vw,246px);background:#161616;transform:translate(-50%,-50%) scale(.92);
+ -webkit-mask:url('a4.png') center/contain no-repeat;mask:url('a5.png') center/contain no-repeat;opacity:0;will-change:opacity,transform}
+@media(max-width:760px){.omark{width:150px;height:138px}}
