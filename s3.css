@@ -17,3 +17,5 @@ html.onimg .ringTxt{color:#161616!important}
 html.night .brand,html.night .rail,html.night .menu,html.night .menu a{color:#f1f0ea!important}
 .hero .by,.hero .modes,.hero .scrollhint{position:relative!important;z-index:9!important;color:#161616!important}
 html.night .hero .by,html.night .hero .modes,html.night .hero .scrollhint{color:#f1f0ea!important}
+.hero .modes{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;transform:none!important;margin:16px auto 0!important;display:flex!important;justify-content:center!important}
+.hero .scrollhint{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;margin:26px auto 0!important;text-align:center!important}
