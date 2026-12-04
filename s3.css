@@ -1,6 +1,6 @@
 @font-face{font-family:"Alexandria";font-weight:800;font-style:normal;font-display:swap;src:url('font.ttf') format("truetype")}
 /* hero = sticky full-screen frame; art grows from 76% to full width and the text slides away, as in the reference */
-.herowrap{position:relative;height:190vh}
+.herowrap{position:relative;height:260vh}
 .hero{position:sticky;top:0;height:100vh;min-height:100vh;overflow:hidden;display:block;padding:0}
 .sky{position:absolute;top:0;left:50%;width:76.6%;height:122%;z-index:1;pointer-events:none;transform:translateX(-50%);transform-origin:50% 0;will-change:transform}
 .sky img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;
