@@ -175,20 +175,20 @@ requestAnimationFrame(f);
  }
 })();
 
-/* hero skyline parallax: image lags the page ~ one third speed, like the reference */
+/* hero: sticky frame, art grows + drifts up, text slides away (matches the reference) */
 (function(){
- var sky=document.getElementById('sky');if(!sky)return;
- var imgs=sky.querySelectorAll('img');
+ var sky=document.getElementById('sky'),txt=document.querySelector('.htxt');
+ if(!sky)return;
  function tick(){
-  var y=window.scrollY||window.pageYOffset||0;
-  var t=Math.min(y,900);
-  var shift=t*0.35, sc=1+Math.min(t,700)*0.00018;
-  for(var i=0;i<imgs.length;i++){imgs[i].style.transform='translate3d(0,'+shift.toFixed(1)+'px,0) scale('+sc.toFixed(4)+')'}
+  var y=Math.min(window.scrollY||0,1400);
+  var sc=1+Math.min(y,900)*0.00062;
+  sky.style.transform='translateX(-50%) translateY('+(-y*0.31).toFixed(1)+'px) scale('+sc.toFixed(4)+')';
+  if(txt)txt.style.transform='translateY('+(-y*0.55).toFixed(1)+'px)';
+  document.documentElement.classList.toggle('onimg',y>70);
  }
  var raf=0;
  window.addEventListener('scroll',function(){if(!raf)raf=requestAnimationFrame(function(){raf=0;tick()})},{passive:true});
- window.addEventListener('resize',tick);
- tick();
+ window.addEventListener('resize',tick);tick();
 })();
 
 /* adaptive colour: white chrome when the skyline image or a dark section sits under it */
@@ -197,7 +197,7 @@ requestAnimationFrame(f);
  var darks=document.querySelectorAll('section.dark');
  function upd(){
   var on=false,py=140;
-  if(sky){var r=sky.getBoundingClientRect();if(r.top<py&&r.bottom>0)on=true}
+  var hw=document.querySelector('.herowrap');if(hw&&(window.scrollY||0)>70&&hw.getBoundingClientRect().bottom>py)on=true
   darks.forEach(function(s){var b=s.getBoundingClientRect();if(b.top<=py&&b.bottom>=py)on=true});
   document.documentElement.classList.toggle('onimg',on);
  }
