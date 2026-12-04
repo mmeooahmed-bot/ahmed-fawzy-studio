@@ -22,3 +22,9 @@ html.onimg .brand,html.onimg .rail,html.onimg .menu,html.onimg .menu a{color:#f1
 html.onimg .brand .mark{background:#f1f0ea!important}
 html.onimg .ringTxt{color:#f1f0ea!important}
 .brand,.rail,.menu{transition:color .45s ease}
+/* full-orange panel carrying his mark, as in the reference */
+.oath{position:relative;z-index:4;background:#ff652f;min-height:100vh;display:grid;place-items:center;overflow:hidden}
+.omark{display:block;width:min(38vw,290px);height:min(35vw,275px);background:#161616;
+ -webkit-mask:url('a4.png') center/contain no-repeat;mask:url('a5.png') center/contain no-repeat;
+ transform:scale(.86);opacity:.28;transition:transform 1s cubic-bezier(.2,.7,.2,1),opacity 1s ease}
+.oath.on .omark{transform:scale(1);opacity:1}
