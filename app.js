@@ -182,7 +182,7 @@ requestAnimationFrame(f);
  function tick(){
   var y=window.scrollY||window.pageYOffset||0;
   var t=Math.min(y,900);
-  var shift=t*0.62, sc=1+Math.min(t,700)*0.00012;
+  var shift=t*0.35, sc=1+Math.min(t,700)*0.00018;
   for(var i=0;i<imgs.length;i++){imgs[i].style.transform='translate3d(0,'+shift.toFixed(1)+'px,0) scale('+sc.toFixed(4)+')'}
  }
  var raf=0;
