@@ -216,7 +216,7 @@ requestAnimationFrame(f);
   var top=o.getBoundingClientRect().top+y;
   var p=(y-(top-vh*0.55))/(vh*0.95);
   p=Math.max(0,Math.min(1,p));
-  var sc=0.0001+p*p*1.35;
+  var sc=0.0001+p*p*0.62;
   if(disc)disc.style.transform='scale('+sc.toFixed(4)+')';
   if(mark){var m=Math.max(0,Math.min(1,(p-0.45)/0.35));mark.style.opacity=m.toFixed(3);mark.style.transform='translate(-50%,-50%) scale('+(0.92+m*0.08).toFixed(3)+')'}
  }
