@@ -182,9 +182,9 @@ requestAnimationFrame(f);
  function tick(){
   var y=Math.min(window.scrollY||0,1400);
   var sc=1+Math.min(y,470)*0.00064;
-  var ty=y<500?y*0.33:165+(y-500)*0.26;
+  var ty=y*0.31;
   sky.style.transform='translateX(-50%) translateY('+(-ty).toFixed(1)+'px) scale('+sc.toFixed(4)+')';
-  if(txt)txt.style.transform='translateY('+(-y*0.55).toFixed(1)+'px)';
+  if(txt)txt.style.transform='translateY('+(-y*0.50).toFixed(1)+'px)';
   document.documentElement.classList.toggle('onimg',y>70);
  }
  var raf=0;
