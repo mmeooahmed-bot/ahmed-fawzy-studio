@@ -181,8 +181,9 @@ requestAnimationFrame(f);
  if(!sky)return;
  function tick(){
   var y=Math.min(window.scrollY||0,1400);
-  var sc=1+Math.min(y,900)*0.00062;
-  sky.style.transform='translateX(-50%) translateY('+(-y*0.31).toFixed(1)+'px) scale('+sc.toFixed(4)+')';
+  var sc=1+Math.min(y,470)*0.00064;
+  var ty=y<500?y*0.33:165+(y-500)*0.26;
+  sky.style.transform='translateX(-50%) translateY('+(-ty).toFixed(1)+'px) scale('+sc.toFixed(4)+')';
   if(txt)txt.style.transform='translateY('+(-y*0.55).toFixed(1)+'px)';
   document.documentElement.classList.toggle('onimg',y>70);
  }
