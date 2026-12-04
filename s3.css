@@ -11,3 +11,9 @@ html.night .sky .skn{opacity:1}
 html.night .hero .by,html.night .hero .modes,html.night .hero .scrollhint{color:#f1f0ea}
 .brand,.rail,.menu{color:var(--ink)}
 html.night .brand,html.night .rail,html.night .menu,html.night .menu a{color:#f1f0ea}
+html.onimg .brand,html.onimg .rail,html.onimg .menu,html.onimg .menu a{color:#161616!important}
+html.onimg .brand .mark{background:#161616!important}
+html.onimg .ringTxt{color:#161616!important}
+html.night .brand,html.night .rail,html.night .menu,html.night .menu a{color:#f1f0ea!important}
+.hero .by,.hero .modes,.hero .scrollhint{position:relative!important;z-index:9!important;color:#161616!important}
+html.night .hero .by,html.night .hero .modes,html.night .hero .scrollhint{color:#f1f0ea!important}
