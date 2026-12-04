@@ -233,6 +233,21 @@ html.night .rail{color:var(--paper)}
  .menu a.on{font-size:20px!important}
  .menu a,.menu .lang{font-size:12.5px!important}
 }
+
+/* ==== reference typography pass ==== */
+.hero h1{font-size:min(5.8vw,74.24px)!important;line-height:1.5!important;font-weight:700!important;max-width:76vw!important}
+.hero h1 em{color:inherit!important;font-style:normal}
+.orange-period{color:var(--orange)!important}
+.sun{display:none!important}
+.hero .by{font-size:15px!important;font-weight:500!important}
+.menu a.on{font-size:22px!important;font-weight:700!important}
+.menu a,.menu .lang{font-size:12px!important;font-weight:600!important;line-height:2!important}
+.rail .pnum{font-size:10px!important;font-weight:900!important}
+@media(max-width:800px){
+ .hero h1{font-size:10.4vw!important;line-height:1.45!important;max-width:100%!important}
+ .hero .by{font-size:13.5px!important}
+ .menu a.on{font-size:19px!important}
+}
 </style></head><body>
 <div class="prog"></div>
 <div class="brand"><div class="ring"><div class="ringTxt" aria-hidden="true"></div><span class="mark" aria-label="Ahmed Fawzy"></span></div></div>
@@ -240,7 +255,7 @@ html.night .rail{color:var(--paper)}
 <nav class="menu"><a href="#top" data-s="top">البداية</a><a href="#work" data-s="work">الأعمال</a><a href="#cv" data-s="cv">السيرة</a><a href="#services" data-s="services">الخدمات</a><a href="#contact" data-s="contact">تواصل</a><a href="#contact" data-s="contact">نبدأ مشروعك</a><span class="lang">English</span></nav>
 
 <header class="hero" id="top">
- <h1>عرّف الناس<br>بقيمة شغلك.<br>ووضّح الخطوة <em>القادمة.</em></h1>
+ <h1>عرّف الناس<br>بقيمة شغلك.<br>ووضّح الخطوة <em>القادمة</em><span class="orange-period">.</span></h1>
  <p class="by"><b>أحمد فوزي</b> / تصميم · سوشيال ميديا · هوية بصرية</p>
  <div class="modes"><button data-mode="day" class="on">نهار</button><span class="sep"></span><button data-mode="night">ليل</button></div>
  <div class="sun" id="sun"></div>
@@ -267,12 +282,12 @@ html.night .rail{color:var(--paper)}
 </div></section>
 
 <section class="clients" id="clients">
- <h2>براندات اشتغلت معاها.</h2>
+ <h2>براندات اشتغلت معاها<span class="orange-period">.</span></h2>
  <div class="cl" id="cl"></div>
 </section>
 
 <section class="work" id="all">
- <h2>أعمال مختارة.</h2>
+ <h2>أعمال مختارة<span class="orange-period">.</span></h2>
  <div class="proj">
   <div class="proj-stage" id="projStage"></div>
   <div class="proj-side"><div class="proj-name" id="projName"></div><div class="proj-cat" id="projCat"></div></div>
@@ -286,7 +301,7 @@ html.night .rail{color:var(--paper)}
 </section>
 
 <section class="cv" id="cv">
- <h2>السيرة الذاتية.</h2>
+ <h2>السيرة الذاتية<span class="orange-period">.</span></h2>
  <div class="cvg">
   <div><h3>التعليم</h3>
    <p><b>جامعة أسيوط</b><span>2018 – 2022</span></p>
@@ -303,7 +318,7 @@ html.night .rail{color:var(--paper)}
 </section>
 
 <section class="svc" id="services">
- <h2>اللي بعمله.</h2>
+ <h2>اللي بعمله<span class="orange-period">.</span></h2>
  <div class="rows">
   <div class="row"><h3>تصميم سوشيال ميديا</h3><p>بوستات وحملات توقف التمرير.</p><span class="num">01</span></div>
   <div class="row"><h3>هوية بصرية</h3><p>لوجو وألوان وشكل واحد ثابت.</p><span class="num">02</span></div>
@@ -313,7 +328,7 @@ html.night .rail{color:var(--paper)}
 </section>
 
 <footer class="contact" id="contact">
- <h2>خلّينا نعمل حاجة الناس تفتكرها.</h2>
+ <h2>خلّينا نعمل حاجة الناس تفتكرها<span class="orange-period">.</span></h2>
  <div class="lk"><a href="https://www.behance.net/aaa24121999047">Behance</a><a href="https://www.instagram.com/ahmedfawzy_agency/">Instagram</a></div>
  <small>© 2026 أحمد فوزي</small>
 </footer>
