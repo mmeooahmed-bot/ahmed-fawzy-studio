@@ -192,14 +192,14 @@ requestAnimationFrame(f);
  window.addEventListener('resize',tick);tick();
 })();
 
-/* adaptive colour: white chrome when the skyline image or a dark section sits under it */
+/* adaptive colour: chrome is light over the artwork and over dark/orange panels, dark on cream */
 (function(){
- var sky=document.getElementById('sky');
- var darks=document.querySelectorAll('section.dark');
  function upd(){
-  var on=false,py=140;
-  var hw=document.querySelector('.herowrap');if(hw&&(window.scrollY||0)>70&&hw.getBoundingClientRect().bottom>py)on=true
-  darks.forEach(function(s){var b=s.getBoundingClientRect();if(b.top<=py&&b.bottom>=py)on=true});
+  var py=140,on=false,y=window.scrollY||0;
+  var hw=document.querySelector('.herowrap');
+  if(hw){var r=hw.getBoundingClientRect();if(y>70&&r.top<=py&&r.bottom>=py)on=true}
+  var panels=document.querySelectorAll('.oath,section.dark,section.orange');
+  for(var i=0;i<panels.length;i++){var b=panels[i].getBoundingClientRect();if(b.top<=py&&b.bottom>=py){on=true;break}}
   document.documentElement.classList.toggle('onimg',on);
  }
  window.addEventListener('scroll',upd,{passive:true});
