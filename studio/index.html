@@ -122,6 +122,9 @@ body.rsz{user-select:none;cursor:col-resize}
 .szg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .szg label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
 .szg input{width:100%;min-width:0;height:44px;font-size:17px;padding:0 10px;text-align:center;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--tx)}
+.patrow{display:flex;align-items:center;gap:8px;margin:8px 0}.patrow b{width:44px;font-size:13px}.patrow input[type=range]{flex:1;min-width:0}
+.szstrip{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:6px;scrollbar-width:thin}.szchip{flex:none;min-width:46px;height:38px;padding:0 10px;border-radius:19px;border:1px solid var(--line);background:var(--panel2);color:var(--tx);cursor:pointer;position:relative;font-size:13px}.szchip.on{border-color:#7fb08e;background:#7fb08e33;font-weight:700}.szchip i{position:absolute;top:3px;right:6px;width:6px;height:6px;border-radius:50%;background:#e8b923}
+.unitsw{display:inline-flex;gap:0}.unitsw .btn{border-radius:0;min-width:52px}.unitsw .btn:first-child{border-radius:0 8px 8px 0}.unitsw .btn:last-child{border-radius:8px 0 0 8px}
 </style>
 </head>
 <body>
@@ -180,10 +183,14 @@ body.rsz{user-select:none;cursor:col-resize}
       <h3 style="margin-top:14px">لون الياقة / الأطراف<small>الياقة في التيشيرت، الأكمام والحافة السفلية في الهودي</small></h3>
       <div class="sw" id="ribSw"></div>
       <div class="row" style="margin-top:8px"><input id="ribCol" type="color" value="#1f2328" style="width:44px;height:30px;padding:0;border:0;background:none"><button class="btn sm" id="ribReset">مثل القماش</button></div>
+      <h3 style="margin-top:14px">نقشة من صورة<small>ارفع صورة وتتكرر على القماش، ونقشة منفصلة للياقة / الأطراف</small></h3>
+      <div class="patrow"><b>القماش</b><button class="btn sm" id="patUp_body">⬆ ارفع</button><input type="range" id="patSz_body" min="2" max="40" step="0.5" value="8"><button class="btn sm" id="patRm_body" style="display:none">✕</button><input type="file" id="patF_body" accept="image/*" hidden></div>
+      <div class="patrow"><b>الياقة</b><button class="btn sm" id="patUp_rib">⬆ ارفع</button><input type="range" id="patSz_rib" min="1" max="20" step="0.5" value="4"><button class="btn sm" id="patRm_rib" style="display:none">✕</button><input type="file" id="patF_rib" accept="image/*" hidden></div>
+      <div class="hint">المقياس بالسنتيمتر لكل تكرار. يظهر على الباترون والـ3D والتصدير.</div>
       <div class="row" style="margin-top:12px"><span class="hint" style="width:60px">غسلة</span><select id="washSel" style="flex:1"><option value="0">بدون</option><option value=".4">خفيفة</option><option value=".85">قوية (فينتج)</option></select></div>
       <div class="fld" style="margin-top:12px">
         <label>الخامة<select id="matSel"><option value="cotton">قطن جيرسيه</option><option value="fleece">قطن ثقيل (فليس)</option><option value="poly">بوليستر رياضي</option><option value="linen">كتان خشن</option></select></label>
-        <label>المقاس<select id="size"><option value="0.94">S</option><option value="1" selected>M</option><option value="1.06">L</option><option value="1.12">XL</option></select></label>
+        <label>المقاس<select id="size"></select></label>
         <label>النسيج<input id="rTex" type="range" min="0" max="1" step=".05" value=".5"></label>
         <label>التجاعيد<input id="rWr" type="range" min="0" max="1" step=".05" value=".5"></label>
         <label>اللمعان<input id="rGl" type="range" min="0" max="1" step=".05" value=".1"></label>
@@ -229,7 +236,9 @@ const GAR={
 let PANELS=['front','back','sleeveL','sleeveR'];
 const PLABEL={front:'أمام',back:'خلف',sleeveL:'كم أيسر',sleeveR:'كم أيمن',hood:'هود',pocket:'جيب'};
 const PFILE={front:'front',back:'back',sleeveL:'sleeve-left',sleeveR:'sleeve-right',hood:'hood',pocket:'pocket'};
-const SIZES={'0.94':'S','1':'M','1.06':'L','1.12':'XL'};
+const SIZES={'0.57':'2 سنة','0.63':'4 سنوات','0.68':'6 سنوات','0.72':'8 سنوات','0.77':'10 سنوات','0.81':'12 سنة','0.87':'14 سنة','0.88':'XS','0.94':'S','1':'M','1.06':'L','1.12':'XL','1.18':'2XL','1.24':'3XL','1.3':'4XL','1.36':'5XL'};
+const KIDLEN={'0.57':40,'0.63':45,'0.68':49,'0.72':53,'0.77':57,'0.81':61,'0.87':65};
+try{const sv=JSON.parse(localStorage.getItem('studio.sizes')||'null');if(sv)window.__savedSizes=sv}catch(e){}
 const COLORS=['#ffffff','#e9e4d8','#9aa0a6','#2b2f36','#1f2328','#000000','#0b2a5b','#2f5fa7','#c8102e','#7a1424','#1f7a4d','#e8b32c','#e56a2e','#6b3f8c','#d98fb0','#5a4636'];
 
 const S={sizes:{},g:'tee',f:1,sa:1,color:'#1f2328',panel:'front',items:[],lib:[],sel:null,zoom:1,view:'front',pieces:{},uid:1};
@@ -269,7 +278,7 @@ function offsetPoly(P,d){
 }
 function bbox(P){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of P){a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])}return{x0:a,y0:b,x1:c,y1:d}}
 function dimsFor(gk,f){const g=GAR[gk],b=g.body,c=S.sizes[gk]&&S.sizes[gk][String(f)];
-  const d={chest:b.W*f,len:b.L*f,sleeve:g.sleeve.sl*f,shoulder:(b.W-2*b.sh[0])*f};return c?Object.assign(d,c):d}
+  const d={chest:b.W*f,len:(KIDLEN[String(f)]?KIDLEN[String(f)]*b.L/72:b.L*f),sleeve:g.sleeve.sl*f,shoulder:(b.W-2*b.sh[0])*f};return c?Object.assign(d,c):d}
 function geoKey(){return [S.g,S.f,S.sa,S.mat.wr,S.rib||'',JSON.stringify(S.sizes)].join('|')}
 function buildPieces(){
   const g0=GAR[S.g],f=S.f,o={},d=dimsFor(S.g,f),b=g0.body,kx=(d.chest/f)/b.W,ky=(d.len/f)/b.L;
@@ -345,15 +354,15 @@ let guides=[];
 function itemExt(it){const r=it.rot*Math.PI/180,c=Math.abs(Math.cos(r)),s=Math.abs(Math.sin(r));return{ex:(it.w*c+it.h*s)/2,ey:(it.w*s+it.h*c)/2}}
 function fmtU(v){const k=UF[UNIT];return UNIT==='mm'?String(Math.round(v*k)):String(Math.round(v*k*10)/10)}
 function drawRibEd(c,pid,p){const g=GAR[S.g],f=S.f;c.save();polyPath(c,p.pts);c.clip();
-  if(S.g==='tee'&&(pid==='front'||pid==='back')){const nk=scalePts(neckPts(g.body,pid==='front'),f);c.beginPath();nk.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.strokeStyle=S.rib;c.lineWidth=2*f;c.lineJoin='round';c.stroke()}
-  if(g.rib.hem&&(pid==='front'||pid==='back'))ribBand(c,0,p.H-g.rib.hem*f,p.W,g.rib.hem*f,S.rib,true);
-  if(g.rib.cuff&&pid.startsWith('sleeve'))ribBand(c,0,p.H-g.rib.cuff*f,p.W,g.rib.cuff*f,S.rib,true);c.restore()}
+  if(S.g==='tee'&&(pid==='front'||pid==='back')){const nk=scalePts(neckPts(g.body,pid==='front'),f);c.beginPath();nk.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.strokeStyle=S.rib||S.color;c.lineWidth=2*f;c.lineJoin='round';c.stroke();{const pt=patFor(c,'rib');if(pt){c.strokeStyle=pt;c.stroke()}}}
+  if(g.rib.hem&&(pid==='front'||pid==='back'))ribBand(c,0,p.H-g.rib.hem*f,p.W,g.rib.hem*f,S.rib||S.color,true);
+  if(g.rib.cuff&&pid.startsWith('sleeve'))ribBand(c,0,p.H-g.rib.cuff*f,p.W,g.rib.cuff*f,S.rib||S.color,true);c.restore()}
 function drawPieceEd(c,pid){
   const p=S.pieces[pid],o=WO[pid];if(!o)return;
   c.save();c.translate(ox()+o.x*ppc,oy()+o.y*ppc);c.scale(ppc,ppc);
   polyPath(c,p.cut);c.fillStyle=shade(S.color,lum(S.color)>.5?-.1:.12);c.fill();
-  polyPath(c,p.pts);c.fillStyle=S.color;c.fill();
-  if(S.rib)drawRibEd(c,pid,p);
+  polyPath(c,p.pts);c.fillStyle=S.color;c.fill();bodyPatFill(c,p);
+  if(S.rib||S.pat.rib)drawRibEd(c,pid,p);
   artFor(pid,'all').forEach(a=>{if(!a.it.hide)drawItem(c,a.it,a.dx,.28)});
   c.save();polyPath(c,p.cut);c.clip();artFor(pid,'all').forEach(a=>{if(!a.it.hide)drawItem(c,a.it,a.dx)});c.restore();
   const act=pid===S.panel;
@@ -596,7 +605,7 @@ function renderFlat(){
   c.save();c.lineJoin='round';c.lineCap='round';
   if(S.g==='tee'){
     c.beginPath();nk.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));
-    {const rc=S.rib||col,rd=lum(rc)<.35;c.strokeStyle=S.rib?rc:shade(col,dark?.14:-.22);c.lineWidth=2.0*f;c.stroke();c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=.12*f;c.stroke();c.strokeStyle=rd?'rgba(255,255,255,.14)':'rgba(255,255,255,.2)';c.lineWidth=.3*f;c.stroke();}
+    {const rc=S.rib||col,rd=lum(rc)<.35;c.strokeStyle=S.rib?rc:shade(col,dark?.14:-.22);c.lineWidth=2.0*f;c.stroke();{const pt=patFor(c,'rib');if(pt){c.strokeStyle=pt;c.stroke()}}c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=.12*f;c.stroke();c.strokeStyle=rd?'rgba(255,255,255,.14)':'rgba(255,255,255,.2)';c.lineWidth=.3*f;c.stroke();}
     c.strokeStyle='rgba(255,255,255,'+(dark?.12:.18)+')';c.lineWidth=.3*f;c.stroke();
     c.save();c.translate(0,0);c.setLineDash([.5*f,.4*f]);c.beginPath();offsetPoly(nk.concat([[nk[0][0],nk[0][1]-.0001]]),-0).forEach(()=>0);c.restore();
   }
@@ -609,7 +618,7 @@ function drawShadedPiece(c,p,pid,col,o){
   if(o.shadow){c.shadowColor='rgba(20,22,30,.38)';c.shadowBlur=26*DPR;c.shadowOffsetY=8*DPR;
     // الظل يرسم بالنقل لوحدات البكسل: نعوّض المقياس
     const m=c.getTransform();c.shadowBlur=26*DPR;c.shadowOffsetX=0;c.shadowOffsetY=8*DPR;}
-  polyPath(c,p.pts);c.fillStyle=col;c.fill();
+  polyPath(c,p.pts);c.fillStyle=col;c.fill();bodyPatFill(c,p);
   c.restore();
   c.save();polyPath(c,p.pts);c.clip();
   const W=p.W,H=p.H,dark=lum(col)<.35;
@@ -647,8 +656,11 @@ function drawShadedPiece(c,p,pid,col,o){
   // حافة
   c.save();polyPath(c,p.pts);c.lineWidth=.22*S.f;c.strokeStyle='rgba(0,0,0,.45)';c.stroke();c.restore();
 }
+S.pat={body:null,rib:null};S.patSig='';
+function patFor(c,k){const q=S.pat[k];if(!q||!q.img.complete||!q.img.naturalWidth)return null;const pt=c.createPattern(q.img,'repeat');if(pt.setTransform)pt.setTransform(new DOMMatrix().scale(q.size/q.img.naturalWidth));return pt}
+function bodyPatFill(c,p){const pt=patFor(c,'body');if(!pt)return;c.save();polyPath(c,p.pts);c.fillStyle=pt;c.fill();c.restore()}
 function ribBand(c,x,y,w,h,col,ln){
-  const dark=lum(col)<.35;c.fillStyle=shade(col,dark?.07:-.08);c.fillRect(x-2,y,w+4,h);
+  const dark=lum(col)<.35;c.fillStyle=shade(col,dark?.07:-.08);c.fillRect(x-2,y,w+4,h);{const pt=patFor(c,'rib');if(pt){c.fillStyle=pt;c.fillRect(x-2,y,w+4,h)}}
   c.strokeStyle=dark?'rgba(255,255,255,.10)':'rgba(0,0,0,.14)';c.lineWidth=.07;
   for(let i=x;i<=x+w;i+=.55){c.beginPath();c.moveTo(i,y);c.lineTo(i,y+h);c.stroke()}
   c.strokeStyle='rgba(0,0,0,.28)';c.lineWidth=.12;c.beginPath();c.moveTo(x-2,y);c.lineTo(x+w+2,y);c.stroke();
@@ -716,7 +728,7 @@ function renderPanelCanvas(pid){
   if(pw*ph>maxArea||pw>maxSide||ph>maxSide){const r=Math.min(Math.sqrt(maxArea/(pw*ph)),maxSide/Math.max(pw,ph));k*=r;pw=Math.ceil(wcm*k);ph=Math.ceil(hcm*k);note='خُفّضت الدقة إلى '+Math.round(k*2.54)+' DPI بسبب حد المتصفح'}
   const cv=document.createElement('canvas');cv.width=pw;cv.height=ph;const c=cv.getContext('2d');
   c.scale(pw/wcm,ph/hcm);c.translate(sa,sa);
-  c.save();polyPath(c,p.cut);c.clip();drawArt(c,pid);c.restore();
+  c.save();polyPath(c,p.cut);c.clip();if(S.pat.body){const pt=patFor(c,'body');if(pt){c.fillStyle=pt;polyPath(c,p.cut);c.fill()}}if(S.pat.rib)drawRibEd(c,pid,p);drawArt(c,pid);c.restore();
   if(document.getElementById('marks').checked){
     c.lineWidth=.04;c.strokeStyle='#ff0000';polyPath(c,p.cut);c.stroke();c.strokeStyle='#0080ff';c.setLineDash([.4,.3]);polyPath(c,p.pts);c.stroke();c.setLineDash([]);
     c.strokeStyle='#00a0a0';c.beginPath();c.moveTo(p.W/2,-sa);c.lineTo(p.W/2,p.H+sa);c.stroke();
@@ -849,6 +861,10 @@ document.getElementById('size').onchange=e=>{S.f=parseFloat(e.target.value);rebu
 document.getElementById('sa').oninput=e=>{S.sa=Math.max(0,Math.min(3,parseFloat(e.target.value)||0));buildPieces();fitZoom();edSize();refresh()};
 ['snap','grid'].forEach(i=>document.getElementById(i).onchange=()=>refresh());
 (function(){const sw=document.getElementById('sw');COLORS.forEach(c=>{const i=document.createElement('i');i.style.background=c;i.dataset.c=c;i.onclick=()=>setColor(c);sw.appendChild(i)})})();
+function setPat(k,img,size){if(img===null){S.pat[k]=null}else S.pat[k]={img:img,size:size||S.pat[k]&&S.pat[k].size||8,id:(S.pat[k]&&S.pat[k].id||0)+1};
+  S.patSig=['body','rib'].map(x=>S.pat[x]?x+S.pat[x].id+'_'+S.pat[x].size+'_'+S.pat[x].img.naturalWidth:'').join('|');T3.patTex=null;if(typeof T3!=='undefined')T3.dirty=true;
+  ['body','rib'].forEach(x=>{const b=document.getElementById('patRm_'+x);if(b)b.style.display=S.pat[x]?'':'none';const s=document.getElementById('patSz_'+x);if(s&&S.pat[x])s.value=S.pat[x].size});refresh()}
+function loadPat(k,file){const u=URL.createObjectURL(file),im=new Image();im.onload=()=>setPat(k,im,S.pat[k]&&S.pat[k].size||8);im.src=u}
 function setRib(c){S.rib=c||null;const e=document.getElementById('ribCol');if(e)e.value=c||S.color;document.querySelectorAll('#ribSw i').forEach(i=>i.classList.toggle('on',(i.dataset.c||'')===(c||'')));refresh()}
 function setColor(c){S.color=c;document.getElementById('col').value=c;document.getElementById('colhex').textContent=c.toUpperCase();
   document.querySelectorAll('#sw i').forEach(i=>i.classList.toggle('on',i.dataset.c===c));refresh()}
@@ -975,7 +991,7 @@ function renderTex(pid,withArt){
   const p=S.pieces[pid],k=TEXPPC,w=Math.ceil(p.W*k),h=Math.ceil(p.H*k);
   const cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');
   c.scale(w/p.W,h/p.H);const col=S.color,f=S.f,dark=lum(col)<.35,g=GAR[S.g];
-  polyPath(c,p.pts);c.fillStyle=col;c.fill();c.lineWidth=.3;c.strokeStyle=col;c.stroke();
+  polyPath(c,p.pts);c.fillStyle=col;c.fill();bodyPatFill(c,p);c.lineWidth=.3;c.strokeStyle=col;c.stroke();
   c.save();polyPath(c,p.pts);c.clip();
   if(withArt)drawArt(c,pid);else if(pid==='back')drawArt(c,pid,'in');
   const isS=pid.startsWith('sleeve');
@@ -1006,7 +1022,7 @@ function texFor(pid,withArt){
   t.needsUpdate=true;return t;
 }
 function sigOf(pid,withArt){
-  const parts=[S.g,S.f,S.sa,S.color,S.rib||'',S.mat.tex,S.mat.wash,S.pocketOn,withArt?'a':'p'];
+  const parts=[S.g,S.f,S.sa,S.color,S.rib||'',S.patSig,S.mat.tex,S.mat.wash,S.pocketOn,withArt?'a':'p'];
   if(S.g==='hoodie'&&pid==='front'&&withArt)artFor('pocket').forEach(a=>{const i=a.it;parts.push('pk'+[i.id,i.w,i.h,i.cx,i.cy,i.rot,i.flip].join(','))});
   if(!withArt&&pid==='back')artFor(pid,'in').forEach(a=>{const i=a.it;parts.push('in'+[i.id,i.w,i.h,i.cx,i.cy,i.rot,i.flip].join(','))});
   if(withArt)artFor(pid).forEach(a=>{const i=a.it;parts.push([i.id,i.w,i.h,i.cx+a.dx,i.cy,i.rot,i.flip,i.rev||0].join(','))});
@@ -1175,16 +1191,21 @@ function fabricMat(){
   const m=new THREE.MeshPhysicalMaterial({map:T3.glb.tee.tex[0],roughnessMap:T3.glb.tee.tex[1],metalnessMap:null,normalMap:T3.glb.tee.tex[2],roughness:.95,metalness:0,
     sheen:.25,sheenRoughness:.6,sheenColor:new THREE.Color(.3,.3,.3),envMapIntensity:.4,side:THREE.DoubleSide});
   m.normalScale.set(.8,.8);
-  const U=T3.U={aF:{value:null},aB:{value:null},aL:{value:null},aR:{value:null},uS:{value:new THREE.Vector2(54,38)},uPF:{value:new THREE.Vector2(54,72)},uPB:{value:new THREE.Vector2(54,72)},uPS:{value:new THREE.Vector2(37,22)},uTop:{value:TEEFIT.yTop},uWeave:{value:T3.weave},uDet:{value:.3},uRib:{value:new THREE.Vector3(0,0,0)},uRibOn:{value:0},uBody:{value:new THREE.Vector3(1,1,1)}};
+  const U=T3.U={aF:{value:null},aB:{value:null},aL:{value:null},aR:{value:null},uS:{value:new THREE.Vector2(54,38)},uPF:{value:new THREE.Vector2(54,72)},uPB:{value:new THREE.Vector2(54,72)},uPS:{value:new THREE.Vector2(37,22)},uTop:{value:TEEFIT.yTop},uWeave:{value:T3.weave},uDet:{value:.3},uRib:{value:new THREE.Vector3(0,0,0)},uRibOn:{value:0},uQB:{value:new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1,THREE.RGBAFormat)},uQR:{value:new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1,THREE.RGBAFormat)},uQBon:{value:0},uQRon:{value:0},uQBs:{value:8},uQRs:{value:8},uBody:{value:new THREE.Vector3(1,1,1)}};
   m.onBeforeCompile=sh=>{
     Object.assign(sh.uniforms,U);
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vOP;varying vec3 vON;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;vON=normal;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vOP;varying vec3 vON;uniform sampler2D aF,aB,aL,aR;uniform vec2 uS,uPF,uPB,uPS;uniform float uTop;uniform sampler2D uWeave;uniform float uDet;uniform vec3 uRib,uBody;uniform float uRibOn;
+varying vec3 vOP;varying vec3 vON;uniform sampler2D aF,aB,aL,aR;uniform vec2 uS,uPF,uPB,uPS;uniform float uTop;uniform sampler2D uWeave;uniform float uDet;uniform vec3 uRib,uBody;uniform float uRibOn;uniform sampler2D uQB,uQR;uniform float uQBon,uQRon,uQBs,uQRs;
 vec4 sa(sampler2D t,vec2 pc,vec2 pd){vec2 uv=pc/pd;if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)return vec4(0.);return texture2D(t,vec2(uv.x,1.-uv.y));}`)
     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {vec2 uvw=vec2(vOP.x*uS.x+vOP.z*uS.x*.9,vOP.y*uS.y)/.55;vec3 wv=texture2D(uWeave,uvw).xyz*2.-1.;normal=normalize(normal+vec3(wv.x,wv.y,0.)*uDet*.9);}`).replace('#include <map_fragment>',`#include <map_fragment>
-{if(uRibOn>.5){float e=pow(vOP.x/.30,2.)+pow((vOP.z+.12)/.2,2.);float cm=(1.-smoothstep(.85,1.1,e))*step(.72,vOP.y);float mm=clamp(dot(diffuseColor.rgb,vec3(.333))/max(dot(uBody,vec3(.333)),.03),0.,1.6);diffuseColor.rgb=mix(diffuseColor.rgb,uRib*mm,cm);}}
+{float e=pow(vOP.x/.30,2.)+pow((vOP.z+.12)/.2,2.);float cm=(1.-smoothstep(.85,1.1,e))*step(.72,vOP.y);
+ float mm=clamp(dot(diffuseColor.rgb,vec3(.333))/max(dot(uBody,vec3(.333)),.03),0.,1.6);
+ if(uRibOn>.5)diffuseColor.rgb=mix(diffuseColor.rgb,uRib*mm,cm);
+ vec3 nn=normalize(vON);float yq=(uTop-vOP.y)*uS.y;vec2 pc=abs(nn.x)>abs(nn.z)?vec2(vOP.z*uS.x*.9,yq):vec2(sign(nn.z+.0001)*vOP.x*uS.x,yq);
+ if(uQBon>.5){vec3 pb=texture2D(uQB,pc/uQBs).rgb;diffuseColor.rgb=mix(diffuseColor.rgb,pb*mm,1.-cm);}
+ if(uQRon>.5){vec3 pr=texture2D(uQR,pc/uQRs).rgb;diffuseColor.rgb=mix(diffuseColor.rgb,pr*mm,cm);}}
 {vec3 n=normalize(vON);float fw=smoothstep(.2,.6,n.z),bw=smoothstep(.2,.6,-n.z);float yy=(uTop-vOP.y)*uS.y;
  vec4 af=sa(aF,vec2((vOP.x+.5)*uS.x,yy),uPF)*fw;vec4 ab=sa(aB,vec2((.5-vOP.x)*uS.x,yy),uPB)*bw;
  float sx=smoothstep(.12,.5,abs(n.x))*step(.5,abs(vOP.x));float ly=(uTop-vOP.y-.05)*uS.y*.8;
@@ -1224,6 +1245,7 @@ function updateGLB(){T3.U.uDet.value=Math.max(.12,Math.min(1.6,(1.3-T3.dist)*1.5
   const c=new THREE.Color(S.color);c.convertSRGBToLinear&&0;T3.fabric.color.set(S.color).convertSRGBToLinear();
   const l=lum(S.color);T3.fabric.sheenColor.set(S.color).convertSRGBToLinear().lerp(new THREE.Color(1,1,1),.25);
   {const bc=new THREE.Color(S.color).convertSRGBToLinear();U.uBody.value.set(bc.r,bc.g,bc.b);const rc=new THREE.Color(S.rib||S.color).convertSRGBToLinear();U.uRib.value.set(rc.r,rc.g,rc.b);U.uRibOn.value=S.rib?1:0;}
+  {['body','rib'].forEach(k=>{const q=S.pat[k],nm=k==='body'?'uQB':'uQR';T3.ptx=T3.ptx||{};if(q&&q.img.naturalWidth){if(!T3.ptx[k]||T3.ptx[k].__id!==q.id){const tx=new THREE.Texture(q.img);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.encoding=THREE.sRGBEncoding;tx.anisotropy=8;tx.needsUpdate=true;tx.__id=q.id;T3.ptx[k]=tx}U[nm].value=T3.ptx[k];U[nm+'on'].value=1;U[k==='body'?'uQBs':'uQRs'].value=q.size}else{U[nm+'on'].value=0}})}
   T3.fabric.roughness=Math.min(1,S.mat.rough+.05);T3.fabric.normalScale.setScalar(.35+S.mat.tex*.9);
   if(S.mat.wash>0)T3.fabric.color.lerp(new THREE.Color(.62,.62,.62),S.mat.wash*.25);
 }
@@ -1326,7 +1348,7 @@ document.querySelectorAll('#tabs2 button').forEach(b=>b.onclick=()=>{document.qu
 document.querySelectorAll('#toolbar [data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t;
   if(t==='img'){$('file').click();return}if(t==='text'){addTextItem();return}if(t==='shape'){addShapeItem();return}
   TOOL=t;document.querySelectorAll('#toolbar [data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===t));ed.style.cursor=t==='hand'?'grab':'default'});
-document.querySelectorAll('#toolbar [data-u]').forEach(b=>b.onclick=()=>{UNIT=b.dataset.u;document.querySelectorAll('#toolbar [data-u]').forEach(x=>x.classList.toggle('on',x===b));drawEditor()});
+document.querySelectorAll('#toolbar [data-u]').forEach(b=>b.onclick=()=>{UNIT=b.dataset.u;document.querySelectorAll('#toolbar [data-u]').forEach(x=>x.classList.toggle('on',x===b));if(typeof renderSizeEd==='function')renderSizeEd();drawEditor()});
 $('exCaret').onclick=e=>{e.stopPropagation();$('exmenu').classList.toggle('show')};
 document.addEventListener('click',()=>$('exmenu').classList.remove('show'));
 $('exOne2').onclick=exportOne;
@@ -1345,6 +1367,9 @@ function pushBg(){}
 function bgGrad(ctx,w,h){const c=$('bgCol').value,g=ctx.createRadialGradient(w*.5,h*.4,0,w*.5,h*.4,Math.max(w,h)*.7);g.addColorStop(0,shadeHex(c,.3));g.addColorStop(.48,c);g.addColorStop(1,shadeHex(c,-.28));ctx.fillStyle=g;ctx.fillRect(0,0,w,h)}
 ['#e0263a','#ffffff','#111111','#1f3a8a','#2f7d4f','#e8b923','#7a7f8a','#d8c9b5'].forEach(c=>{const i=document.createElement('i');i.style.background=c;i.dataset.c=c;i.onclick=()=>{setRib(c)};$('ribSw').appendChild(i)});
 $('ribCol').oninput=e=>setRib(e.target.value);$('ribReset').onclick=()=>{setRib(null)};
+['body','rib'].forEach(k=>{$('patUp_'+k).onclick=()=>$('patF_'+k).click();$('patF_'+k).onchange=e=>{if(e.target.files[0])loadPat(k,e.target.files[0]);e.target.value=''};
+ $('patRm_'+k).onclick=()=>setPat(k,null);$('patSz_'+k).oninput=e=>{if(S.pat[k])setPat(k,S.pat[k].img,parseFloat(e.target.value))}});
+if(window.__savedSizes){S.sizes=window.__savedSizes;try{rebuildKeep()}catch(e){}}
 S.lgInt=1;S.lgSh=.32;S.hang=true;
 $('bgCol').oninput=applyScene;$('lgInt').oninput=e=>{S.lgInt=parseFloat(e.target.value);applyScene()};$('lgSh').oninput=e=>{S.lgSh=parseFloat(e.target.value);applyScene()};
 $('autoRot').onchange=e=>{T3.auto=e.target.checked;syncAuto()};
@@ -1361,17 +1386,21 @@ function renderLayers(){
 }
 function syncHeads(){const g=GAR[S.g];$('hname').innerHTML=g.name+'<br>رجالي · '+(S.g==='tee'?'رقبة دائرية':'بغطاء رأس');$('gname1').textContent=g.name;$('fabname').textContent=g.name+' · '+SIZES[S.f];}
 /* ===== المقاسات ===== */
-const MEAS=[['chest','عرض الصدر (سم)'],['len','طول الجسم'],['sleeve','طول الكم'],['shoulder','الكتف']];
+const MEAS=[['chest','عرض الصدر'],['len','طول الجسم'],['sleeve','طول الكم'],['shoulder','الكتف']];
 function renderSizeEd(){
-  const g=S.g,keys=Object.keys(SIZES);
-  let h='';
-  keys.forEach(k=>{h+=`<div class="szc${+k===S.f?' cur':''}"><div class="szt">${SIZES[k]}</div><div class="szg">`+MEAS.map(([m,l])=>`<label><span>${l}</span><input type="number" inputmode="decimal" step="0.5" min="5" max="200" data-sz="${k}|${m}" value="${fmt(dimsFor(g,+k)[m])}"></label>`).join('')+'</div></div>'});
-  h+='<div class="row" style="margin-top:8px"><button class="btn sm" id="szReset">إعادة القياسات الأصلية</button></div><div class="hint">القياسات للقطعة مفرودة (نص الصدر). الباترون والمساطر والتصدير يتبعوا الأرقام دي.</div>';
-  $('szed').innerHTML=h;
+  const g=S.g,keys=Object.keys(SIZES),cur=String(S.f);
+  const sel=$('size');if(!sel.options.length){keys.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=SIZES[k];sel.appendChild(o)})}sel.value=cur;
+  let h='<div class="row" style="margin-bottom:8px"><div class="unitsw"><button data-szu="cm" class="btn sm'+(UNIT!=='in'?' on':'')+'">cm</button><button data-szu="in" class="btn sm'+(UNIT==='in'?' on':'')+'">in</button></div></div><div class="szstrip">'+keys.map(k=>`<button class="szchip${k===cur?' on':''}" data-pick="${k}">${SIZES[k]}${S.sizes[g]&&S.sizes[g][k]?'<i></i>':''}</button>`).join('')+'</div>';
+  h+=`<div class="szc cur"><div class="szt">${SIZES[cur]}</div><div class="szg">`+MEAS.map(([m,l])=>`<label><span>${l} (${UNIT==='in'?'إنش':'سم'})</span><input type="number" inputmode="decimal" step="${UNIT==='in'?'0.1':'0.5'}" data-sz="${cur}|${m}" data-v="${dispU(dimsFor(g,+cur)[m])}" value="${dispU(dimsFor(g,+cur)[m])}"></label>`).join('')+'</div></div>';
+  h+='<div class="row" style="margin-top:8px"><button class="btn sm" id="szReset">إعادة القياسات الأصلية</button></div><div class="hint">القياسات للقطعة مفرودة (نص الصدر). الباترون والمساطر والتصدير يتبعوا الأرقام دي. كل مقاس له قياسات منفصلة وتتحفظ.</div>';
+  $('szed').innerHTML=h;const c=$('szed').querySelector('.szchip.on');if(c)c.scrollIntoView({block:'nearest',inline:'center'});
 }
-$('szed').addEventListener('input',e=>{const k=e.target.dataset.sz;if(!k)return;const[key,m]=k.split('|'),v=parseFloat(e.target.value);if(!(v>=5&&v<=200))return;
-  S.sizes[S.g]=S.sizes[S.g]||{};S.sizes[S.g][key]=Object.assign(dimsFor(S.g,+key),{[m]:v});rebuildKeep();refresh(true)});
-$('szed').addEventListener('click',e=>{if(e.target.id==='szReset'){delete S.sizes[S.g];rebuildKeep();renderSizeEd();refresh()}});
+function dispU(v){return UNIT==='in'?String(Math.round(v/2.54*100)/100):String(Math.round(v*10)/10)}
+function saveSizes(){try{localStorage.setItem('studio.sizes',JSON.stringify(S.sizes))}catch(e){}}
+$('szed').addEventListener('click',e=>{const u=e.target.closest('[data-szu]');if(u){UNIT=u.dataset.szu;document.querySelectorAll('#toolbar [data-u]').forEach(x=>x.classList.toggle('on',x.dataset.u===UNIT));renderSizeEd();drawEditor();return}const b=e.target.closest('[data-pick]');if(b){const sel=$('size');sel.value=b.dataset.pick;sel.onchange({target:sel})}});
+$('szed').addEventListener('input',e=>{const k=e.target.dataset.sz;if(!k)return;const[key,m]=k.split('|');if(e.target.value===e.target.dataset.v)return;const v=parseFloat(e.target.value)*(UNIT==='in'?2.54:1);if(!(v>=5&&v<=200))return;
+  S.sizes[S.g]=S.sizes[S.g]||{};S.sizes[S.g][key]=Object.assign(dimsFor(S.g,+key),{[m]:v});saveSizes();rebuildKeep();refresh(true)});
+$('szed').addEventListener('click',e=>{if(e.target.id==='szReset'){delete S.sizes[S.g];saveSizes();rebuildKeep();renderSizeEd();refresh()}});
 function rebuildKeep(){
   const old={};Object.keys(S.pieces).forEach(k=>old[k]=[S.pieces[k].W,S.pieces[k].H]);
   buildPieces();
