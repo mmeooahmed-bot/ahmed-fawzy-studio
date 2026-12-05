@@ -1495,7 +1495,7 @@ function redo(){commitNow();if(!HIST.r.length)return;HIST.u.push(HIST.cur);HIST.
 $('btnUndo').onclick=undo;$('btnRedo').onclick=redo;
 window.addEventListener('keydown',e=>{
   const mod=e.ctrlKey||e.metaKey;if(!mod)return;const k=e.key.toLowerCase();
-  const tg=e.target;if(tg&&tg.closest&&!tg.closest('#props')&&(tg.tagName==='TEXTAREA'||(tg.tagName==='INPUT'&&/text|search/.test(tg.type||'text'))))return;
+  const tg=e.target;if(tg&&(tg.tagName==='TEXTAREA'||(tg.tagName==='INPUT'&&/text|search/.test(tg.type||'text')))&&tg.__ed&&tg.value!==tg.__v0)return;
   if(k==='z'&&!e.shiftKey){e.preventDefault();undo()}else if((k==='z'&&e.shiftKey)||k==='y'){e.preventDefault();redo()}
 },true);
 {const _r=refresh;refresh=function(a,b){_r(a,b);renderLayers();syncHeads();scheduleCommit()}}
@@ -1514,6 +1514,34 @@ window.addEventListener('keydown',e=>{
  h.addEventListener('dblclick',()=>setW(360));
  window.addEventListener('resize',()=>setW(w));
 })();
+
+document.addEventListener('focusin',e=>{const g=e.target;if(g&&(g.tagName==='INPUT'||g.tagName==='TEXTAREA')){g.__ed=false;g.__v0=g.value}},true);document.addEventListener('input',e=>{if(e.target)e.target.__ed=true},true);
+
+/* ===== حفظ تلقائي + مشاريع مسمّاة ===== */
+window.__noAuto=true;const PROJ_V=1,AKEY='studio.auto.v'+PROJ_V,NKEY='studio.projects.v'+PROJ_V;
+const _imgData=new WeakMap();
+function imgData(img){if(_imgData.has(img))return _imgData.get(img);const c=document.createElement('canvas');c.width=img.naturalWidth||img.width;c.height=img.naturalHeight||img.height;c.getContext('2d').drawImage(img,0,0);let d='';try{d=c.toDataURL('image/png')}catch(e){}_imgData.set(img,d);return d}
+function serializeProject(){const st=snapState(),o=JSON.parse(st),imgs={};o.items.forEach(it=>{if(it.img!=null&&!imgs[it.img]&&IMGS[it.img])imgs[it.img]=imgData(IMGS[it.img])});
+  const pat={};['body','rib'].forEach(k=>{if(S.pat&&S.pat[k]&&S.pat[k].img)pat[k]={d:imgData(S.pat[k].img),s:S.pat[k].s,w:S.pat[k].w,cm:S.pat[k].cm}});
+  return JSON.stringify({v:PROJ_V,st,imgs,pat,bg:$('bgCol').value,lgInt:S.lgInt,lgSh:S.lgSh,t:Date.now()})}
+function loadImg(d){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=d})}
+async function applyProject(js){const p=JSON.parse(js);if(!p||p.v!==PROJ_V)return false;
+  const map={};for(const k of Object.keys(p.imgs||{})){const im=await loadImg(p.imgs[k]);if(im){const nk=imgKey(im,makeThumb(im));map[k]=nk}}
+  const o=JSON.parse(p.st);o.items=o.items.filter(it=>map[it.img]!=null).map(it=>Object.assign(it,{img:map[it.img]}));
+  if(p.pat)for(const k of Object.keys(p.pat)){const im=await loadImg(p.pat[k].d);if(im)S.pat[k]=Object.assign({},p.pat[k],{img:im})}
+  if(p.bg)$('bgCol').value=p.bg;if(p.lgInt!=null)S.lgInt=p.lgInt;if(p.lgSh!=null)S.lgSh=p.lgSh;
+  restoreState(JSON.stringify(o));applyScene();HIST.cur=null;HIST.u=[];HIST.r=[];commitNow();histBtns();return true}
+let _asT=0;function autoSaveSoon(){if(window.__noAuto)return;clearTimeout(_asT);_asT=setTimeout(()=>{try{localStorage.setItem(AKEY,serializeProject())}catch(e){setMsg('تعذّر الحفظ التلقائي (الذاكرة ممتلئة)',true)}},900)}
+{const _r2=refresh;refresh=function(a,b){_r2(a,b);autoSaveSoon()}}
+window.addEventListener('beforeunload',()=>{if(window.__noAuto)return;try{localStorage.setItem(AKEY,serializeProject())}catch(e){}});
+function listProjects(){try{return JSON.parse(localStorage.getItem(NKEY)||'{}')}catch(e){return{}}}
+function renderProjUI(){const sel=$('projSel');if(!sel)return;const L=listProjects();sel.innerHTML=Object.keys(L).map(n=>'<option>'+esc(n)+'</option>').join('')||'<option value="">لا توجد مشاريع محفوظة</option>'}
+(function(){const pane=$('pane-scene');if(!pane)return;const d=document.createElement('div');d.className='sec';d.innerHTML='<h3>المشاريع</h3><div class="hint">كل شيء محفوظ تلقائياً في متصفحك فقط (لا يُرسل لأي خادم).</div><div class="row" style="margin-top:8px"><input id="projName" type="text" placeholder="اسم المشروع" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--line);background:#0000"><button class="btn sm" id="projSave">حفظ باسم</button></div><div class="row" style="margin-top:8px"><select id="projSel" style="flex:1;padding:8px"></select><button class="btn sm" id="projOpen">فتح</button><button class="btn sm" id="projDel">حذف</button></div><div class="row" style="margin-top:8px"><button class="btn sm" id="projReset">مسح كل شيء والعودة للافتراضي</button></div>';pane.appendChild(d);renderProjUI();
+ $('projSave').onclick=()=>{const n=($('projName').value||'').trim();if(!n){setMsg('اكتب اسم المشروع الأول',true);return}const L=listProjects();L[n]=serializeProject();try{localStorage.setItem(NKEY,JSON.stringify(L));setMsg('تم حفظ المشروع: '+n);renderProjUI();$('projSel').value=n}catch(e){setMsg('الذاكرة ممتلئة: احذف مشروعاً قديماً',true)}};
+ $('projOpen').onclick=async()=>{const L=listProjects(),n=$('projSel').value;if(!n||!L[n])return;await applyProject(L[n]);setMsg('تم فتح: '+n)};
+ $('projDel').onclick=()=>{const L=listProjects(),n=$('projSel').value;if(!n)return;delete L[n];localStorage.setItem(NKEY,JSON.stringify(L));renderProjUI();setMsg('تم الحذف')};
+ $('projReset').onclick=()=>{if(!confirm('مسح كل التعديلات والرجوع للإعدادات الافتراضية؟ المشاريع المسماة تبقى محفوظة.'))return;window.__noAuto=true;try{localStorage.removeItem(AKEY);localStorage.removeItem('studio.sizes')}catch(e){}location.reload()}})();
+if(!/[?&]demo=1/.test(location.search)){setTimeout(async()=>{try{const a=localStorage.getItem(AKEY);if(a){await applyProject(a)}}catch(e){console.error('restore',e)}window.__noAuto=false;autoSaveSoon()},1500)}
 
 /* ============ بدء ============ */
 renderSizeEd();
