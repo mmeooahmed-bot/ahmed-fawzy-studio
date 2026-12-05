@@ -277,8 +277,12 @@ function offsetPoly(P,d){
   return out;
 }
 function bbox(P){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of P){a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])}return{x0:a,y0:b,x1:c,y1:d}}
-function dimsFor(gk,f){const g=GAR[gk],b=g.body,c=S.sizes[gk]&&S.sizes[gk][String(f)];
-  const d={chest:b.W*f,len:(KIDLEN[String(f)]?KIDLEN[String(f)]*b.L/72:b.L*f),sleeve:g.sleeve.sl*f,shoulder:(b.W-2*b.sh[0])*f};return c?Object.assign(d,c):d}
+/* جدول المقاسات القياسي (سم، القطعة مفرودة). التيشيرت: صدر XS46..5XL74 (تدرّج 3 ثم 4 سم)، الطول من Gildan 5000 (SanMar/S&S spec)، الأطفال من Gildan 5000B Youth. الكم والكتف وضلع الرقبة تدرّج تقديري. */
+const CHART_TEE={'0.57':{chest:35.6,len:44.5,sleeve:11.5,shoulder:30,neckrib:1.8},'0.63':{chest:38.1,len:48.3,sleeve:13,shoulder:32,neckrib:1.9},'0.68':{chest:40.6,len:52.1,sleeve:14.5,shoulder:34,neckrib:2},'0.72':{chest:43.2,len:55.9,sleeve:16,shoulder:36.3,neckrib:2.05},'0.77':{chest:45.7,len:59.7,sleeve:17.5,shoulder:38.4,neckrib:2.1},'0.81':{chest:48.3,len:63.5,sleeve:19,shoulder:40.6,neckrib:2.15},'0.87':{chest:50.8,len:67.3,sleeve:20.5,shoulder:42.7,neckrib:2.2},
+ '0.88':{chest:46,len:68.6,sleeve:17.5,shoulder:41,neckrib:2.2},'0.94':{chest:49,len:71.1,sleeve:18.5,shoulder:43,neckrib:2.3},'1':{chest:52,len:73.7,sleeve:20,shoulder:45,neckrib:2.4},'1.06':{chest:55,len:76.2,sleeve:21,shoulder:47,neckrib:2.5},'1.12':{chest:58,len:78.7,sleeve:22,shoulder:49,neckrib:2.6},'1.18':{chest:62,len:81.3,sleeve:23,shoulder:51.5,neckrib:2.6},'1.24':{chest:66,len:83.8,sleeve:24,shoulder:54,neckrib:2.7},'1.3':{chest:70,len:86.4,sleeve:25,shoulder:56.5,neckrib:2.7},'1.36':{chest:74,len:88.9,sleeve:26,shoulder:59,neckrib:2.8}};
+function stdDims(gk,f){const g=GAR[gk],b=g.body;if(gk==='tee'&&CHART_TEE[String(f)])return Object.assign({},CHART_TEE[String(f)]);
+  return{chest:b.W*f,len:(KIDLEN[String(f)]?KIDLEN[String(f)]*b.L/72:b.L*f),sleeve:g.sleeve.sl*f,shoulder:(b.W-2*b.sh[0])*f,neckrib:2.4}}
+function dimsFor(gk,f){const c=S.sizes[gk]&&S.sizes[gk][String(f)];const d=stdDims(gk,f);return c?Object.assign(d,c):d}
 function geoKey(){return [S.g,S.f,S.sa,S.mat.wr,S.rib||'',JSON.stringify(S.sizes)].join('|')}
 function buildPieces(){
   const g0=GAR[S.g],f=S.f,o={},d=dimsFor(S.g,f),b=g0.body,kx=(d.chest/f)/b.W,ky=(d.len/f)/b.L;
@@ -290,7 +294,7 @@ function buildPieces(){
   mk('back',bodyPts(g.body,false),{});
   mk('sleeveL',sleevePts(g.sleeve),{});mk('sleeveR',sleevePts(g.sleeve),{});
   if(S.g==='tee'){const ln=a=>{let s=0;for(let i=1;i<a.length;i++)s+=Math.hypot(a[i][0]-a[i-1][0],a[i][1]-a[i-1][1]);return s};
-    const lf=ln(neckPts(g.body,true)),lb=ln(neckPts(g.body,false)),rw=2.4;
+    const lf=ln(neckPts(g.body,true)),lb=ln(neckPts(g.body,false)),rw=(d.neckrib||2.4)/f;
     mk('neckF',[[0,0],[lf,0],[lf,rw],[0,rw]],{});mk('neckB',[[0,0],[lb,0],[lb,rw],[0,rw]],{})}
   if(S.g==='hoodie'){
     let H=bez([0,12],[0,3],[10,0],[20,0]).concat(bez([20,0],[30,0],[34,10],[34,22]),bez([34,22],[34,30],[32,35],[30,38]));H.unshift([0,12]);H.push([0,38]);
@@ -1439,13 +1443,13 @@ function renderLayers(){
 }
 function syncHeads(){const g=GAR[S.g];$('hname').innerHTML=g.name+'<br>رجالي · '+(S.g==='tee'?'رقبة دائرية':'بغطاء رأس');$('gname1').textContent=g.name;$('fabname').textContent=g.name+' · '+SIZES[S.f];}
 /* ===== المقاسات ===== */
-const MEAS=[['chest','عرض الصدر'],['len','طول الجسم'],['sleeve','طول الكم'],['shoulder','الكتف']];
+const MEAS=[['chest','عرض الصدر'],['len','طول الجسم'],['sleeve','طول الكم'],['shoulder','الكتف'],['neckrib','عرض ضلع الرقبة']];
 function renderSizeEd(){
   const g=S.g,keys=Object.keys(SIZES),cur=String(S.f);
   const sel=$('size');if(!sel.options.length){keys.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=SIZES[k];sel.appendChild(o)})}sel.value=cur;
   let h='<div class="row" style="margin-bottom:8px"><div class="unitsw"><button data-szu="cm" class="btn sm'+(UNIT!=='in'?' on':'')+'">cm</button><button data-szu="in" class="btn sm'+(UNIT==='in'?' on':'')+'">in</button></div></div><div class="szstrip">'+keys.map(k=>`<button class="szchip${k===cur?' on':''}" data-pick="${k}">${SIZES[k]}${S.sizes[g]&&S.sizes[g][k]?'<i></i>':''}</button>`).join('')+'</div>';
   h+=`<div class="szc cur"><div class="szt">${SIZES[cur]}</div><div class="szg">`+MEAS.map(([m,l])=>`<label><span>${l} (${UNIT==='in'?'إنش':'سم'})</span><input type="number" inputmode="decimal" step="${UNIT==='in'?'0.1':'0.5'}" data-sz="${cur}|${m}" data-v="${dispU(dimsFor(g,+cur)[m])}" value="${dispU(dimsFor(g,+cur)[m])}"></label>`).join('')+'</div></div>';
-  h+='<div class="row" style="margin-top:8px"><button class="btn sm" id="szReset">إعادة القياسات الأصلية</button></div><div class="hint">القياسات للقطعة مفرودة (نص الصدر). الباترون والمساطر والتصدير يتبعوا الأرقام دي. كل مقاس له قياسات منفصلة وتتحفظ.</div>';
+  h+='<div class="row" style="margin-top:8px"><button class="btn sm" id="szResetOne">استرجاع المقاسات القياسية · هذا المقاس</button><button class="btn sm" id="szReset">استرجاع المقاسات القياسية · كل المقاسات</button></div><div class="hint">القياسات للقطعة مفرودة (نص الصدر). الباترون والمساطر والتصدير يتبعوا الأرقام دي. كل مقاس له قياسات منفصلة وتتحفظ.</div>';
   $('szed').innerHTML=h;const c=$('szed').querySelector('.szchip.on');if(c)c.scrollIntoView({block:'nearest',inline:'center'});
 }
 function dispU(v){return UNIT==='in'?String(Math.round(v/2.54*100)/100):String(Math.round(v*10)/10)}
@@ -1453,7 +1457,7 @@ function saveSizes(){try{localStorage.setItem('studio.sizes',JSON.stringify(S.si
 $('szed').addEventListener('click',e=>{const u=e.target.closest('[data-szu]');if(u){UNIT=u.dataset.szu;document.querySelectorAll('#toolbar [data-u]').forEach(x=>x.classList.toggle('on',x.dataset.u===UNIT));renderSizeEd();drawEditor();return}const b=e.target.closest('[data-pick]');if(b){const sel=$('size');sel.value=b.dataset.pick;sel.onchange({target:sel})}});
 $('szed').addEventListener('input',e=>{const k=e.target.dataset.sz;if(!k)return;const[key,m]=k.split('|');if(e.target.value===e.target.dataset.v)return;const v=parseFloat(e.target.value)*(UNIT==='in'?2.54:1);if(!(v>=5&&v<=200))return;
   S.sizes[S.g]=S.sizes[S.g]||{};S.sizes[S.g][key]=Object.assign(dimsFor(S.g,+key),{[m]:v});saveSizes();rebuildKeep();refresh(true)});
-$('szed').addEventListener('click',e=>{if(e.target.id==='szReset'){delete S.sizes[S.g];saveSizes();rebuildKeep();renderSizeEd();refresh()}});
+$('szed').addEventListener('click',e=>{if(e.target.id==='szResetOne'){if(S.sizes[S.g])delete S.sizes[S.g][String(S.f)];saveSizes();rebuildKeep();renderSizeEd();refresh();return}if(e.target.id==='szReset'){delete S.sizes[S.g];saveSizes();rebuildKeep();renderSizeEd();refresh()}});
 function rebuildKeep(){
   const old={};Object.keys(S.pieces).forEach(k=>old[k]=[S.pieces[k].W,S.pieces[k].H]);
   buildPieces();
