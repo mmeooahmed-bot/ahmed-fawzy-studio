@@ -138,7 +138,7 @@ body.rsz{user-select:none;cursor:col-resize}
     <button class="ic" id="btnClear" title="مسح كل التصميم">🗑</button>
     <button class="btn" id="btnSnap">لقطة ثلاثية</button>
     <div class="exwrap"><button class="btn pri" id="exOne">تصدير</button><button class="btn pri caret" id="exCaret">▾</button>
-      <div id="exmenu"><button id="exOne2">اللوحة الحالية PNG ‏(300 DPI)</button><button id="exAll">كل اللوحات + ورقة المواصفات (ZIP)</button><button id="exSpec">ورقة المواصفات / طباعة</button></div></div>
+      <div id="exmenu"><button id="exOne2">اللوحة الحالية PNG ‏(300 DPI)</button><button id="exCol">اللوحة بالألوان PNG ‏(300 DPI، بلون القماش والضلع)</button><button id="exAll">كل اللوحات + ورقة المواصفات (ZIP)</button><button id="exSpec">ورقة المواصفات / طباعة</button></div></div>
   </div>
 </header>
 <div id="app" class="v-split">
@@ -726,7 +726,7 @@ async function pngWithDpi(canvas){
   const pos=33;const out=new Uint8Array(buf.length+21);out.set(buf.subarray(0,pos));out.set(chunk,pos);out.set(buf.subarray(pos),pos+21);
   return new Blob([out],{type:'image/png'});
 }
-function renderPanelCanvas(pid){
+function renderPanelCanvas(pid,full){
   const p=S.pieces[pid],sa=S.sa;
   let k=PXCM;const wcm=p.W+2*sa,hcm=p.H+2*sa;let note=null;
   const maxArea=1.9e8,maxSide=16000;
@@ -734,7 +734,7 @@ function renderPanelCanvas(pid){
   if(pw*ph>maxArea||pw>maxSide||ph>maxSide){const r=Math.min(Math.sqrt(maxArea/(pw*ph)),maxSide/Math.max(pw,ph));k*=r;pw=Math.ceil(wcm*k);ph=Math.ceil(hcm*k);note='خُفّضت الدقة إلى '+Math.round(k*2.54)+' DPI بسبب حد المتصفح'}
   const cv=document.createElement('canvas');cv.width=pw;cv.height=ph;const c=cv.getContext('2d');
   c.scale(pw/wcm,ph/hcm);c.translate(sa,sa);
-  c.save();polyPath(c,p.cut);c.clip();if(S.pat.body||S.pat.rib){const pt=patFor(c,pid.startsWith('neck')?'rib':'body');if(pt){c.fillStyle=pt;polyPath(c,p.cut);c.fill()}}if(S.pat.rib)drawRibEd(c,pid,p);drawArt(c,pid);c.restore();
+  c.save();polyPath(c,p.cut);c.clip();if(full){c.fillStyle=(pid.startsWith('neck')?(S.rib||S.color):S.color);c.fillRect(-sa,-sa,p.W+2*sa,p.H+2*sa)}if(S.pat.body||S.pat.rib){const pt=patFor(c,pid.startsWith('neck')?'rib':'body');if(pt){c.fillStyle=pt;polyPath(c,p.cut);c.fill()}}if(S.pat.rib)drawRibEd(c,pid,p);drawArt(c,pid);c.restore();
   if(document.getElementById('marks').checked){
     c.lineWidth=.04;c.strokeStyle='#ff0000';polyPath(c,p.cut);c.stroke();c.strokeStyle='#0080ff';c.setLineDash([.4,.3]);polyPath(c,p.pts);c.stroke();c.setLineDash([]);
     c.strokeStyle='#00a0a0';c.beginPath();c.moveTo(p.W/2,-sa);c.lineTo(p.W/2,p.H+sa);c.stroke();
@@ -745,9 +745,9 @@ function fname(pid){return PFILE[pid]+'_'+S.g+'_'+SIZES[S.f]+'_'+fmt(S.pieces[pi
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 function setMsg(t,err){const m=document.getElementById('msg');m.textContent=t;m.style.color=err?'#ff7b88':'var(--ok)'}
 async function exportOne(){
-  const pid=S.panel;if(!artFor(pid).length){setMsg(S.items.some(i=>i.panel===pid)?'الصور على اللوحة دي ملصق داخلي: يتصدّر من «تصدير الكل».':'اللوحة فاضية: ضيف صورة الأول.',true);return}
+  const pid=S.panel;const full=!!(arguments[0]===true)||!artFor(pid).length;
   setMsg('جارٍ التصدير…');await new Promise(r=>setTimeout(r,30));
-  const r=renderPanelCanvas(pid),b=await pngWithDpi(r.cv);dl(b,fname(pid));
+  const r=renderPanelCanvas(pid,full),b=await pngWithDpi(r.cv);dl(b,full?fname(pid).replace('.png','_colour.png'):fname(pid));
   setMsg('تم: '+PLABEL[pid]+' · '+r.cv.width+'×'+r.cv.height+' px'+(r.note?' · '+r.note:''));
 }
 function zipStore(files){
@@ -886,7 +886,7 @@ document.getElementById('zp').onclick=()=>{S.zoom=Math.min(4,S.zoom*1.25);edSize
 document.getElementById('zm').onclick=()=>{S.zoom=Math.max(.4,S.zoom/1.25);edSize();drawEditor()};
 document.getElementById('zf').onclick=()=>{S.zoom=1;fitZoom();edSize();drawEditor()};
 document.getElementById('btnClear').onclick=()=>{S.items=[];S.sel=null;refresh()};
-document.getElementById('exOne').onclick=exportOne;
+document.getElementById('exOne').onclick=()=>exportOne();
 document.getElementById('exAll').onclick=exportAll;
 document.getElementById('exSpec').onclick=openSpec;
 document.getElementById('mClose').onclick=()=>document.getElementById('modal').classList.remove('show');
@@ -1391,7 +1391,7 @@ document.querySelectorAll('#toolbar [data-t]').forEach(b=>b.onclick=()=>{const t
 document.querySelectorAll('#toolbar [data-u]').forEach(b=>b.onclick=()=>{UNIT=b.dataset.u;document.querySelectorAll('#toolbar [data-u]').forEach(x=>x.classList.toggle('on',x===b));if(typeof renderSizeEd==='function')renderSizeEd();drawEditor()});
 $('exCaret').onclick=e=>{e.stopPropagation();$('exmenu').classList.toggle('show')};
 document.addEventListener('click',()=>$('exmenu').classList.remove('show'));
-$('exOne2').onclick=exportOne;
+$('exOne2').onclick=()=>exportOne();if($('exCol'))$('exCol').onclick=()=>exportOne(true);
 $('btnSnap').onclick=()=>{if(S.mode!=='3d')setMode('3d');draw3D();{const s=$('pv3'),c=document.createElement('canvas');c.width=s.width;c.height=s.height;const x=c.getContext('2d');bgGrad(x,c.width,c.height);x.drawImage(s,0,0);c.toBlob(b=>dl(b,'3d-snapshot-'+S.g+'.png'))}};
 ['yF','yB','yS'].forEach(id=>$(id).addEventListener('click',()=>{['yF','yB','yS'].forEach(x=>$(x).classList.toggle('on',x===id))}));
 $('m3').onclick=()=>{setMode('3d');$('m3').classList.add('on');$('mflat').classList.remove('on')};
@@ -1482,7 +1482,7 @@ function redo(){commitNow();if(!HIST.r.length)return;HIST.u.push(HIST.cur);HIST.
 $('btnUndo').onclick=undo;$('btnRedo').onclick=redo;
 window.addEventListener('keydown',e=>{
   const mod=e.ctrlKey||e.metaKey;if(!mod)return;const k=e.key.toLowerCase();
-  const tg=e.target;if(tg&&(tg.tagName==='TEXTAREA'||(tg.tagName==='INPUT'&&/text|search/.test(tg.type||'text'))))return;
+  const tg=e.target;if(tg&&tg.closest&&!tg.closest('#props')&&(tg.tagName==='TEXTAREA'||(tg.tagName==='INPUT'&&/text|search/.test(tg.type||'text'))))return;
   if(k==='z'&&!e.shiftKey){e.preventDefault();undo()}else if((k==='z'&&e.shiftKey)||k==='y'){e.preventDefault();redo()}
 },true);
 {const _r=refresh;refresh=function(a,b){_r(a,b);renderLayers();syncHeads();scheduleCommit()}}
